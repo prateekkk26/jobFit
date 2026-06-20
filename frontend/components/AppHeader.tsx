@@ -1,11 +1,11 @@
 export default function AppHeader() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-white/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent shadow-[var(--shadow-button)]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary shadow-[var(--shadow-button)]">
             <svg
-              className="h-5 w-5 text-accent-foreground"
+              className="h-5 w-5 text-white"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth={2}
@@ -19,8 +19,8 @@ export default function AppHeader() {
               />
             </svg>
           </div>
-          <span className="text-xl font-bold tracking-tight text-foreground">
-            Job<span className="text-accent">Fit</span>
+          <span className="text-xl font-bold tracking-tight text-ink">
+            Job<span className="text-primary">Fit</span>
           </span>
         </div>
         <span className="hidden text-sm text-muted sm:inline">

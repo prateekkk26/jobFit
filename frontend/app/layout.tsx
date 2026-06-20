@@ -32,7 +32,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body
-        className="page-shell flex min-h-full flex-col font-sans text-foreground"
+        className="page-shell flex min-h-full flex-col font-sans text-ink"
         suppressHydrationWarning
       >
         <AppHeader />

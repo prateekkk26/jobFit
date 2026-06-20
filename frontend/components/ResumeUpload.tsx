@@ -108,7 +108,11 @@ function Spinner() {
   );
 }
 
-export default function ResumeUpload() {
+export default function ResumeUpload({
+  onStructuredDataChange,
+}: {
+  onStructuredDataChange?: (data: unknown) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -116,10 +120,16 @@ export default function ResumeUpload() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [structuredData, setStructuredData] = useState<unknown>(null);
+  const [structuredLoading, setStructuredLoading] = useState(false);
+  const [structuredError, setStructuredError] = useState<string | null>(null);
 
   function clearResults() {
     setExtractedText(null);
     setErrorMessage(null);
+    setStructuredData(null);
+    setStructuredError(null);
+    onStructuredDataChange?.(null);
   }
 
   function handleFileSelect(selected: File | null) {
@@ -202,6 +212,40 @@ export default function ResumeUpload() {
       setErrorMessage("Failed to parse resume. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleExtractStructured() {
+    if (!extractedText?.trim()) {
+      setStructuredError("Extract resume text first.");
+      return;
+    }
+
+    setStructuredLoading(true);
+    setStructuredError(null);
+    setStructuredData(null);
+    onStructuredDataChange?.(null);
+
+    try {
+      const response = await fetch("/api/extract-resume", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: extractedText }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setStructuredError(data.error ?? "Request failed");
+        return;
+      }
+
+      setStructuredData(data);
+      onStructuredDataChange?.(data);
+    } catch {
+      setStructuredError("Failed to extract structured data.");
+    } finally {
+      setStructuredLoading(false);
     }
   }
 
@@ -357,6 +401,28 @@ export default function ResumeUpload() {
               <pre className="min-h-0 flex-1 overflow-auto whitespace-pre-wrap p-4 font-mono text-xs leading-relaxed text-foreground">
                 {extractedText || "No text content found in this PDF."}
               </pre>
+              <div className="border-t border-border p-4">
+                <button
+                  type="button"
+                  onClick={handleExtractStructured}
+                  disabled={structuredLoading || !extractedText?.trim()}
+                  className="rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {structuredLoading
+                    ? "Extracting structured data…"
+                    : "Extract structured data"}
+                </button>
+                {structuredError && (
+                  <p className="mt-2 text-sm text-destructive">
+                    {structuredError}
+                  </p>
+                )}
+                {structuredData !== null && (
+                  <pre className="mt-3 max-h-64 overflow-auto rounded-lg border border-border bg-slate-50 p-3 font-mono text-xs leading-relaxed text-foreground">
+                    {JSON.stringify(structuredData, null, 2)}
+                  </pre>
+                )}
+              </div>
             </>
           )}
         </div>
